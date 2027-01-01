@@ -1,149 +1,303 @@
-<!doctype html>
+
+
+<!DOCTYPE html>
+
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>BTC BUDDY</title>
-  <style>
-    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: #0b1220; color: #f4f7fb; padding: 22px 16px 40px; }
-    main { width: 100%; max-width: 520px; margin: 0 auto; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 22px; }
-    h1 { font-size: 25px; letter-spacing: .04em; margin: 0; }
-    .pill { border: 1px solid #344256; color: #b9c8dc; border-radius: 999px; padding: 6px 10px; font-size: 12px; }
-    .panel { background: #151f30; border: 1px solid #29374b; border-radius: 18px; padding: 18px; margin: 14px 0; }
-    .muted { color: #9aabc1; font-size: 13px; }
-    .signal { font-size: 38px; font-weight: 800; letter-spacing: .02em; margin: 10px 0 4px; }
-    .hold { color: #f4c66a; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .metric { background: #0e1726; border-radius: 12px; padding: 13px; min-width: 0; }
-    .metric strong { display: block; font-size: 18px; margin-top: 7px; overflow-wrap: anywhere; }
-    button { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 700; color: #08111d; background: #8dc7ff; margin-top: 12px; }
-    button:active { opacity: .8; }
-    #marketList { margin: 10px 0 0; padding: 0; list-style: none; }
-    #marketList li { border-top: 1px solid #29374b; padding: 12px 0; font-size: 13px; }
-    .error { color: #ffadad; }
-    .fineprint { line-height: 1.5; font-size: 12px; color: #9aabc1; }
-  </style>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>BTC BUDDY</title>
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0; padding: 20px;
+
+  background: #080d18; color: white;
+
+  font-family: Arial, sans-serif;
+
+}
+
+main { max-width: 500px; margin: auto; }
+
+h1 { color: #55e6a5; text-align: center; }
+
+.subtitle { text-align: center; color: #9ba9bd; }
+
+.panel {
+
+  background: #141e30; border-radius: 16px;
+
+  padding: 18px; margin: 15px 0;
+
+}
+
+.label { color: #9ba9bd; font-size: 13px; }
+
+.value { font-size: 25px; font-weight: bold; margin-top: 8px; }
+
+.signal {
+
+  text-align: center; font-size: 32px;
+
+  font-weight: bold; color: #ffd166;
+
+}
+
+button {
+
+  width: 100%; padding: 15px; border: 0;
+
+  border-radius: 10px; background: #55e6a5;
+
+  color: #08121b; font-size: 17px; font-weight: bold;
+
+}
+
+.small { color: #9ba9bd; font-size: 12px; line-height: 1.5; }
+
+.error { color: #ff8585; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+</style>
+
 </head>
+
 <body>
+
 <main>
-  <header>
-    <h1>₿ BTC BUDDY</h1>
-    <span class="pill">STARTER VERSION</span>
-  </header>
 
-  <section class="panel">
-    <div class="muted">CURRENT DECISION</div>
-    <div class="signal hold" id="signal">HOLD</div>
-    <div class="muted" id="reason">We're checking whether market data is available. No trade signal yet.</div>
-  </section>
+<h1>₿ BTC BUDDY</h1>
 
-  <section class="panel">
-    <div class="grid">
-      <div class="metric">
-        <div class="muted">OPEN BTC MARKETS FOUND</div>
-        <strong id="marketCount">—</strong>
-      </div>
-      <div class="metric">
-        <div class="muted">LAST CHECK</div>
-        <strong id="lastCheck">Not checked</strong>
-      </div>
-    </div>
-    <button id="refreshButton" type="button">Refresh market data</button>
-    <div class="muted" id="status" style="margin-top:12px">Waiting to check Kalshi's public market data…</div>
-  </section>
+<p class="subtitle">Kalshi 15-minute Bitcoin assistant</p>
 
-  <section class="panel">
-    <strong>Kalshi BTC market data</strong>
-    <div class="muted" style="margin-top:6px">If the public feed responds, open markets will appear below.</div>
-    <ul id="marketList"><li class="muted">No data loaded yet.</li></ul>
-  </section>
+<div class="panel">
 
-  <section class="panel">
-    <strong>What this version can and can't do</strong>
-    <p class="fineprint">This is the first dashboard shell. It attempts to read public Kalshi market listings while this page is open and checks again about every 15 seconds. The decision stays on HOLD because prediction and exit rules have not been built or tested yet.</p>
-    <p class="fineprint">Public market data may be delayed, unavailable, or blocked by the browser. This page does not place trades, does not monitor in the background, and does not guarantee profits. Always check the market's own rules and prices in Kalshi before making a decision.</p>
-  </section>
+  <div class="label">CURRENT SIGNAL</div>
+
+  <div class="signal" id="signal">HOLD</div>
+
+  <p class="small" id="reason">Waiting for market data.</p>
+
+</div>
+
+<div class="panel">
+
+  <div class="label">CURRENT CONTRACT</div>
+
+  <div class="value" id="title">Loading...</div>
+
+  <p class="small" id="ticker">Finding active market...</p>
+
+</div>
+
+<div class="grid">
+
+  <div class="panel">
+
+    <div class="label">TARGET PRICE</div>
+
+    <div class="value" id="target">--</div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="label">MARKET STATUS</div>
+
+    <div class="value" id="status">--</div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="label">YES ASK</div>
+
+    <div class="value" id="yes">--</div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="label">NO ASK</div>
+
+    <div class="value" id="no">--</div>
+
+  </div>
+
+</div>
+
+<div class="panel">
+
+  <div class="label">DATA CONNECTION</div>
+
+  <div class="value" id="connection">Connecting...</div>
+
+  <p class="small" id="updated">Not updated yet.</p>
+
+  <p class="small" id="countdown">Refreshes every 15 seconds while open.</p>
+
+</div>
+
+<button onclick="refreshData()">REFRESH NOW</button>
+
+<p class="small">
+
+BTC BUDDY is an experimental information tool, not a guaranteed prediction.
+
+HOLD means no trade recommendation. Market prices are not guaranteed probabilities.
+
+Always check the official contract rules before trading.
+
+</p>
+
 </main>
 
 <script>
-  const API = "https://external-api.kalshi.com/trade-api/v2";
-  const SERIES = "KXBTC15M";
-  let busy = false;
 
-  function text(id, value) {
-    document.getElementById(id).textContent = value;
-  }
+const API = "https://btc-buddy-api.ts8ksbnrcr.workers.dev/markets";
 
-  function cents(value) {
-    return Number.isFinite(Number(value)) ? `${Number(value)}¢` : "—";
-  }
+function dollars(value) {
 
-  function renderMarkets(markets) {
-    const list = document.getElementById("marketList");
-    list.replaceChildren();
+  if (value === undefined || value === null || value === "") return "--";
+
+  return "$" + Number(value).toLocaleString("en-US", {
+
+    minimumFractionDigits: 2,
+
+    maximumFractionDigits: 2
+
+  });
+
+}
+
+function cents(value) {
+
+  if (value === undefined || value === null || value === "") return "--";
+
+  return (Number(value) * 100).toFixed(0) + "¢";
+
+}
+
+async function refreshData() {
+
+  const connection = document.getElementById("connection");
+
+  connection.textContent = "Connecting...";
+
+  try {
+
+    const response = await fetch(API + "?t=" + Date.now(), {
+
+      cache: "no-store"
+
+    });
+
+    if (!response.ok) throw new Error("Server error: " + response.status);
+
+    const data = await response.json();
+
+    if (!data.success) throw new Error(data.error || "Market data unavailable");
+
+    const markets = (data.markets || [])
+
+      .filter(m => m.status === "active" && m.close_time &&
+
+        new Date(m.close_time).getTime() > Date.now())
+
+      .sort((a, b) =>
+
+        new Date(a.close_time) - new Date(b.close_time)
+
+      );
+
+    connection.textContent = "CONNECTED";
+
+    connection.className = "value";
 
     if (!markets.length) {
-      const li = document.createElement("li");
-      li.className = "muted";
-      li.textContent = "No open markets were returned for this series.";
-      list.appendChild(li);
-      return;
+
+      document.getElementById("title").textContent = "No active contract found";
+
+      document.getElementById("ticker").textContent = "";
+
+      document.getElementById("target").textContent = "--";
+
+      document.getElementById("status").textContent = "WAIT";
+
+      document.getElementById("yes").textContent = "--";
+
+      document.getElementById("no").textContent = "--";
+
+      document.getElementById("signal").textContent = "HOLD";
+
+      document.getElementById("reason").textContent =
+
+        "No active 15-minute contract was returned.";
+
+    } else {
+
+      const m = markets[0];
+
+      document.getElementById("title").textContent = m.title || "Bitcoin market";
+
+      document.getElementById("ticker").textContent = m.ticker || "";
+
+      document.getElementById("target").textContent =
+
+        m.yes_sub_title || dollars(m.floor_strike);
+
+      document.getElementById("status").textContent = m.status.toUpperCase();
+
+      document.getElementById("yes").textContent = cents(m.yes_ask_dollars);
+
+      document.getElementById("no").textContent = cents(m.no_ask_dollars);
+
+      document.getElementById("signal").textContent = "HOLD";
+
+      document.getElementById("reason").textContent =
+
+        "Market prices are connected. Prediction signals are not implemented yet.";
+
     }
 
-    markets.slice(0, 8).forEach(market => {
-      const li = document.createElement("li");
-      const title = document.createElement("div");
-      title.style.fontWeight = "700";
-      title.textContent = market.title || market.ticker || "BTC market";
-      const detail = document.createElement("div");
-      detail.className = "muted";
-      detail.style.marginTop = "5px";
-      detail.textContent = `YES bid ${cents(market.yes_bid)} · YES ask ${cents(market.yes_ask)} · NO bid ${cents(market.no_bid)} · NO ask ${cents(market.no_ask)}`;
-      li.append(title, detail);
-      list.appendChild(li);
-    });
+    document.getElementById("updated").textContent =
+
+      "Last successful refresh: " + new Date().toLocaleTimeString();
+
+  } catch (error) {
+
+    connection.textContent = "CONNECTION ERROR";
+
+    connection.className = "value error";
+
+    document.getElementById("signal").textContent = "HOLD";
+
+    document.getElementById("reason").textContent = error.message;
+
+    document.getElementById("updated").textContent =
+
+      "Could not retrieve current market data.";
+
   }
 
-  async function refresh() {
-    if (busy) return;
-    busy = true;
-    text("status", "Checking Kalshi public market data…");
-    try {
-      const url = `${API}/markets?series_ticker=${encodeURIComponent(SERIES)}&status=open&limit=100`;
-      const response = await fetch(url, { headers: { "Accept": "application/json" } });
-      if (!response.ok) throw new Error(`Kalshi returned HTTP ${response.status}`);
-      const data = await response.json();
-      const markets = Array.isArray(data.markets) ? data.markets : [];
-      text("marketCount", String(markets.length));
-      text("lastCheck", new Date().toLocaleTimeString());
-      text("status", "Public market request completed. Review the market details below.");
-      renderMarkets(markets);
-      text("signal", "HOLD");
-      text("reason", "Market listings alone are not enough to make a tested UP or DOWN prediction.");
-    } catch (error) {
-      text("marketCount", "—");
-      text("lastCheck", new Date().toLocaleTimeString());
-      text("status", `Data unavailable: ${error.message}. The browser may block this request or the series may have changed.`);
-      text("signal", "HOLD");
-      text("reason", "No reliable market data was confirmed, so don't use this page as a trade signal.");
-      const list = document.getElementById("marketList");
-      list.replaceChildren();
-      const li = document.createElement("li");
-      li.className = "error";
-      li.textContent = "Could not load market listings. Try Refresh, or check Kalshi directly.";
-      list.appendChild(li);
-    } finally {
-      busy = false;
-    }
-  }
+}
 
-  document.getElementById("refreshButton").addEventListener("click", refresh);
-  refresh();
-  setInterval(refresh, 15000);
+refreshData();
+
+setInterval(refreshData, 15000);
+
 </script>
+
 </body>
+
 </html>
