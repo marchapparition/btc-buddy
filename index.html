@@ -411,7 +411,7 @@ if (buddyCandles.length === 5) {
 
     buddyConfidence = 0;
 
-    buddyReason = "Momentum is mixed";
+    buddyConfidence = Math.round((Math.max(buddyUp, buddyDown) / 5) * 100);
 
   }
 
