@@ -353,6 +353,79 @@ async function updateBitcoin() {
         ? "Latest candle: DOWN 🔴"
 
         : "Latest candle: FLAT";
+    // BTC BUDDY PREDICTION ENGINE
+
+const buddyCandles = candles.slice(-6, -1);
+
+let buddyUp = 0;
+
+let buddyDown = 0;
+
+buddyCandles.forEach(candle => {
+
+  const open = Number(candle[1]);
+
+  const close = Number(candle[4]);
+
+  if (close > open) buddyUp++;
+
+  if (close < open) buddyDown++;
+
+});
+
+let buddySignal = "HOLD";
+
+let buddyConfidence = 0;
+
+let buddyReason = "Mixed market signals";
+
+if (buddyCandles.length === 5) {
+
+  if (buddyUp === 5) {
+
+    buddySignal = "BUY UP";
+
+    buddyConfidence = 70;
+
+    buddyReason = "Five consecutive bullish candles";
+
+  } else if (buddyDown === 5) {
+
+    buddySignal = "BUY DOWN";
+
+    buddyConfidence = 70;
+
+    buddyReason = "Five consecutive bearish candles";
+
+  }
+
+}
+
+let buddyPanel = document.getElementById("btc-buddy");
+
+if (!buddyPanel) {
+
+  buddyPanel = document.createElement("div");
+
+  buddyPanel.id = "btc-buddy";
+
+  document.querySelector("body").appendChild(buddyPanel);
+
+}
+
+buddyPanel.innerHTML = `
+
+  <h2>🧠 BTC BUDDY</h2>
+
+  <h1>${buddySignal}</h1>
+
+  <h3>Confidence: ${buddyConfidence}%</h3>
+
+  <p>${buddyReason}</p>
+
+  <p>Based on 5 recent completed candles</p>
+
+`;
 
     document.getElementById("btc-time").textContent =
 
@@ -374,5 +447,4 @@ setInterval(updateBitcoin, 15000);
 
 </script>
 </body>
-
 </html>
