@@ -377,31 +377,46 @@ let buddySignal = "HOLD";
 
 let buddyConfidence = 0;
 
-let buddyReason = "Mixed market signals";
+let buddyReason = "Waiting for a clear direction";
 
 if (buddyCandles.length === 5) {
 
-  if (buddyUp === 5) {
+  const total = buddyUp + buddyDown;
+
+  const difference = buddyUp - buddyDown;
+
+  if (difference >= 2) {
 
     buddySignal = "BUY UP";
 
-    buddyConfidence = 70;
+    buddyConfidence = Math.round((buddyUp / 5) * 100);
 
-    buddyReason = "Five consecutive bullish candles";
+    buddyReason = `${buddyUp} of 5 candles bullish`;
 
-  } else if (buddyDown === 5) {
+  } 
+
+  else if (difference <= -2) {
 
     buddySignal = "BUY DOWN";
 
-    buddyConfidence = 70;
+    buddyConfidence = Math.round((buddyDown / 5) * 100);
 
-    buddyReason = "Five consecutive bearish candles";
+    buddyReason = `${buddyDown} of 5 candles bearish`;
+
+  }
+
+  else {
+
+    buddySignal = "HOLD";
+
+    buddyConfidence = 0;
+
+    buddyReason = "Momentum is mixed";
 
   }
 
 }
-
-let buddyPanel = document.getElementById("btc-buddy");
+    let buddyPanel = document.getElementById("btc-buddy");
 
 if (!buddyPanel) {
 
