@@ -338,9 +338,6 @@ async function updateBitcoin() {
 
     const previous = candles[candles.length - 2];
 
-    document.getElementById("btc-price").textContent =
-
-      "$" + Number(latest[4]).toLocaleString("en-US");
 
     document.getElementById("btc-direction").textContent =
 
@@ -513,7 +510,71 @@ buddyPanel.innerHTML = `
   }
 
 }
+// LIVE BITCOIN PRICE - KRAKEN WEBSOCKET
 
+let btcSocket;
+
+function connectLiveBitcoin() {
+
+  btcSocket = new WebSocket("wss://ws.kraken.com/v2");
+
+  btcSocket.onopen = function() {
+
+    btcSocket.send(JSON.stringify({
+
+      method: "subscribe",
+
+      params: {
+
+        channel: "ticker",
+
+        symbol: ["BTC/USD"]
+
+      }
+
+    }));
+
+  };
+
+  btcSocket.onmessage = function(event) {
+
+    const message = JSON.parse(event.data);
+
+    if (
+
+      message.channel === "ticker" &&
+
+      message.data &&
+
+      message.data.length > 0
+
+    ) {
+
+      const price = message.data[0].last;
+
+      document.getElementById("btc-price").textContent =
+
+        "$" + Number(price).toLocaleString("en-US");
+
+    }
+
+  };
+
+  btcSocket.onclose = function() {
+
+    setTimeout(connectLiveBitcoin, 3000);
+
+  };
+
+  btcSocket.onerror = function() {
+
+    btcSocket.close();
+
+  };
+
+}
+
+connectLiveBitcoin();
 updateBitcoin();
 
 setInterval(updateBitcoin, 15000);
