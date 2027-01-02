@@ -361,18 +361,6 @@ let buddyUp = 0;
 
 let buddyDown = 0;
 
-buddyCandles.forEach(candle => {
-
-  const open = Number(candle[1]);
-
-  const close = Number(candle[4]);
-
-  if (close > open) buddyUp++;
-
-  if (close < open) buddyDown++;
-
-});
-
 let buddySignal = "HOLD";
 
 let buddyConfidence = 0;
@@ -381,37 +369,107 @@ let buddyReason = "Waiting for a clear direction";
 
 if (buddyCandles.length === 5) {
 
-  const total = buddyUp + buddyDown;
+  let bodyScore = 0;
 
-  const difference = buddyUp - buddyDown;
+  let wickScore = 0;
 
-  if (difference >= 2) {
+  let totalWeight = 0;
 
-    buddySignal = "BUY UP";
+  let totalRange = 0;
 
-    buddyConfidence = Math.round((buddyUp / 5) * 100);
+  buddyCandles.forEach((candle, index) => {
 
-    buddyReason = `${buddyUp} of 5 candles bullish`;
+    const open = Number(candle[1]);
 
-  } 
+    const high = Number(candle[2]);
 
-  else if (difference <= -2) {
+    const low = Number(candle[3]);
 
-    buddySignal = "BUY DOWN";
+    const close = Number(candle[4]);
 
-    buddyConfidence = Math.round((buddyDown / 5) * 100);
+    if (![open, high, low, close].every(Number.isFinite)) {
 
-    buddyReason = `${buddyDown} of 5 candles bearish`;
+      return;
 
-  }
+    }
 
-  else {
+    const range = Math.max(high - low, 0.000001);
 
-    buddySignal = "HOLD";
+    const body = close - open;
 
-    buddyConfidence = 0;
+    const upperWick = high - Math.max(open, close);
 
-   buddyConfidence = 0; 
+    const lowerWick = Math.min(open, close) - low;
+
+    if (close > open) buddyUp++;
+
+    if (close < open) buddyDown++;
+
+    const weight = index + 1;
+
+    bodyScore += (body / range) * weight;
+
+    wickScore +=
+
+      ((lowerWick - upperWick) / range) * weight;
+
+    totalWeight += weight;
+
+    totalRange += range;
+
+  });
+
+  if (totalWeight > 0 && totalRange > 0) {
+
+    const firstOpen = Number(buddyCandles[0][1]);
+
+    const lastClose = Number(buddyCandles[4][4]);
+
+    const momentum = Math.max(-1, Math.min(1,
+
+      (lastClose - firstOpen) / totalRange
+
+    ));
+
+    const score =
+
+      (bodyScore / totalWeight) * 0.65 +
+
+      (wickScore / totalWeight) * 0.15 +
+
+      momentum * 0.20;
+
+    buddyConfidence = Math.round(Math.abs(score) * 100);
+
+    if (score >= 0.20) {
+
+      buddySignal = "BUY UP";
+
+      buddyReason =
+
+        `${buddyUp} bullish candles. Upward momentum detected.`;
+
+    }
+
+    else if (score <= -0.20) {
+
+      buddySignal = "BUY DOWN";
+
+      buddyReason =
+
+        `${buddyDown} bearish candles. Downward momentum detected.`;
+
+    }
+
+    else {
+
+      buddySignal = "HOLD";
+
+      buddyReason =
+
+        "Mixed or weak momentum. Waiting for confirmation.";
+
+    }
 
   }
 
